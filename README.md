@@ -29,3 +29,5 @@ pnpm build && E2E_ARCHIVES="/path/to/big.cbz:/path/to/book.cbr" pnpm test:e2e
 ## Deploy
 
 Netlify builds `main` with `pnpm build` and publishes `build/` (see `netlify.toml`). Pull requests get deploy previews.
+
+Usage counting (GoatCounter, cookie-less, route patterns only) is off until `VITE_GOATCOUNTER_ENDPOINT` is set in `netlify.toml`.
