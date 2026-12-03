@@ -1,6 +1,7 @@
 import { browser } from '$app/env';
 import { readManifest, writeManifest } from '#lib/filesystem/manifest.ts';
 import { removePath } from '#lib/filesystem/removePath.ts';
+import { forgetBook } from '#lib/pages.ts';
 import { get, writable } from 'svelte/store';
 
 export type BookDetails = {
@@ -55,6 +56,7 @@ function createBookStore() {
 	async function remove(bookName: string) {
 		const book = get(store).get(bookName);
 		change(($books) => $books.delete(bookName));
+		forgetBook(bookName);
 		if (book) {
 			await removePath(book.path);
 		}
@@ -62,6 +64,10 @@ function createBookStore() {
 
 	/** Removes every book, its pages, and the saved library. */
 	async function removeAll() {
+		for (const bookName of get(store).keys()) {
+			forgetBook(bookName);
+		}
+
 		change(($books) => $books.clear());
 		await removePath('/books');
 	}
