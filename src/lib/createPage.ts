@@ -1,7 +1,7 @@
 import { fileToImage } from './fileToImage';
 import { getFile } from './filesystem/getFile';
 
-export async function createPage(bookName: string, pageName: string) {
-	const file = await getFile(`/books/${bookName}/${pageName}`);
+export async function createPage(path: string) {
+	const file = await getFile(path);
 	return fileToImage(file);
 }
