@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { books } from '$lib/stores/books';
-	import { pages } from '$lib/stores/pages';
+	import { books } from '#lib/stores/books.ts';
+	import { pages } from '#lib/stores/pages.ts';
 
 	const bookName = $derived(page.params.bookName ?? '');
 
@@ -23,7 +24,12 @@
 	<div>Loading...</div>
 {:then bookPages}
 	{#each bookPages as bookPage, i (i)}
-		<a href="/book/{bookName}/page/{i}">
+		<a
+			href={resolve('/book/[bookName]/page/[pageNumber]', {
+				bookName: bookName,
+				pageNumber: String(i)
+			})}
+		>
 			<img src={bookPage} alt="" loading="lazy" width="200" />
 		</a>
 	{/each}

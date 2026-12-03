@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { progress as extraction } from '$lib/stores/progress';
+	import { resolve } from '$app/paths';
+	import { progress as extraction } from '#lib/stores/progress.ts';
 	import '../app.css';
 
 	const { children } = $props();
@@ -29,7 +30,7 @@
 	}
 </style>
 
-<div><a href="/">Upload</a> <a href="/books">Books</a></div>
+<div><a href={resolve('/')}>Upload</a> <a href={resolve('/books')}>Books</a></div>
 
 <main draggable="false" ondragover={preventDefault} ondrop={preventDefault}>
 	{@render children()}

@@ -25,9 +25,7 @@ export default ts.config(
 			'prefer-const': 'error',
 			'no-var': 'error',
 			eqeqeq: 'error',
-			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-			// Needs SvelteKit's resolve(), which arrives with the SvelteKit upgrade.
-			'svelte/no-navigation-without-resolve': 'off'
+			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }]
 		}
 	}
 );
