@@ -87,12 +87,12 @@
 	<div
 		role="button"
 		tabindex="0"
-		on:dragover={onDragover}
-		on:drop={(event) => onUpload(getFiles(event))}
+		ondragover={onDragover}
+		ondrop={(event) => onUpload(getFiles(event))}
 		class="drop-zone"
 	>
 		<input
-			on:change={(event) => onUpload(getFiles(event))}
+			onchange={(event) => onUpload(getFiles(event))}
 			type="file"
 			accept={acceptedFileTypes.join()}
 			multiple

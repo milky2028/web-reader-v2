@@ -1,30 +1,29 @@
-<script>
-	import { page } from '$app/stores';
+<script lang="ts">
+	import { page } from '$app/state';
 	import { books } from '$lib/stores/books';
 	import { pages } from '$lib/stores/pages';
-	import { derived } from 'svelte/store';
 
-	const renderablePages = derived([books, page], ([$books, $page]) => {
-		const book = $books.get($page.params.bookName);
+	const bookName = $derived(page.params.bookName ?? '');
+
+	const renderablePages = $derived.by(() => {
+		const book = $books.get(bookName);
 		if (book) {
-			return Promise.all(
-				book.pages.map((pageName) => pages.getPage($books, $page.params.bookName, pageName))
-			);
+			return Promise.all(book.pages.map((pageName) => pages.getPage($books, bookName, pageName)));
 		}
 
-		return [];
+		return Promise.resolve([]);
 	});
 </script>
 
 <svelte:head>
-	<title>{$page.params.bookName} - Comic Reader</title>
+	<title>{bookName} - Comic Reader</title>
 </svelte:head>
 
-{#await $renderablePages}
+{#await renderablePages}
 	<div>Loading...</div>
 {:then bookPages}
 	{#each bookPages as bookPage, i (i)}
-		<a href="/book/{$page.params.bookName}/page/{i}">
+		<a href="/book/{bookName}/page/{i}">
 			<img src={bookPage} alt="" loading="lazy" width="200" />
 		</a>
 	{/each}

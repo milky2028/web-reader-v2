@@ -1,6 +1,8 @@
 <script lang="ts">
-	import { progress } from '$lib/stores/progress';
+	import { progress as extraction } from '$lib/stores/progress';
 	import '../app.css';
+
+	const { children } = $props();
 
 	function preventDefault(event: DragEvent) {
 		event.preventDefault();
@@ -29,9 +31,9 @@
 
 <div><a href="/">Upload</a> <a href="/books">Books</a></div>
 
-<main draggable="false" on:dragover={preventDefault} on:drop={preventDefault}>
-	<slot />
+<main draggable="false" ondragover={preventDefault} ondrop={preventDefault}>
+	{@render children()}
 </main>
-{#if $progress.outOf}
-	<progress value={$progress.current} max={$progress.outOf} />
+{#if $extraction.outOf}
+	<progress value={$extraction.current} max={$extraction.outOf}></progress>
 {/if}

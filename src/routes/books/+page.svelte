@@ -63,14 +63,14 @@
 	{#if $books.size === 0}
 		<p>No books uploaded yet</p>
 	{:else}
-		<button on:click={deleteAll}>Delete all</button>
+		<button onclick={deleteAll}>Delete all</button>
 		<ul>
 			{#each cover as { bookName, coverImg, lastPage } (bookName)}
 				<li>
 					<a href="/book/{bookName}/page/{lastPage}" style="grid-area: main;">
 						<img src={coverImg} loading="lazy" alt={bookName} width="200" />
 					</a>
-					<button on:click={() => books.remove(bookName)} style="grid-area: main;">X</button>
+					<button onclick={() => books.remove(bookName)} style="grid-area: main;">X</button>
 				</li>
 			{/each}
 		</ul>
