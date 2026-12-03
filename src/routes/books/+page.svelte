@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { deleteAllBooks } from '#lib/filesystem/deleteAllBooks.ts';
 	import { books } from '#lib/stores/books.ts';
 	import { pages } from '#lib/stores/pages.ts';
 	import { derived } from 'svelte/store';
@@ -18,8 +17,7 @@
 	);
 
 	function deleteAll() {
-		books.reset();
-		deleteAllBooks();
+		void books.removeAll();
 	}
 </script>
 
