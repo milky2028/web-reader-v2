@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - extract-zip-rar@0.19.4
