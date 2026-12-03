@@ -1,6 +1,6 @@
 {
-	"name": "latest",
-	"version": "0.0.1",
+	"name": "comic-reader",
+	"version": "0.1.0",
 	"private": true,
 	"type": "module",
 	"engines": {
@@ -14,11 +14,9 @@
 		"build": "vite build",
 		"preview": "vite preview --host",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "vitest run",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
-		"postinstall": "cp -a ./node_modules/extract-zip-rar/dist/. ./static/",
 		"verify": "pnpm lint && pnpm check && pnpm test && pnpm build"
 	},
 	"devDependencies": {
