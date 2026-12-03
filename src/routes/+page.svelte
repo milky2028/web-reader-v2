@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { bookNameFromFileName, isArchiveFile } from '#lib/archive-paths.ts';
 	import { extractBook } from '#lib/extractBook.ts';
 	import { onMount } from 'svelte';
 
@@ -30,14 +31,14 @@
 	function getFiles(event: DragEvent | (Event & { currentTarget: HTMLInputElement })) {
 		const files =
 			event instanceof DragEvent ? event.dataTransfer?.files : event.currentTarget.files;
-		return Array.from(files ?? []).filter((file) => file.name.match(/.cbr|.cbz|.rar|.zip$/));
+		return Array.from(files ?? []).filter((file) => isArchiveFile(file.name));
 	}
 
 	async function onUpload(files: File[]) {
 		await navigator.storage.persist();
 
 		const extractions = files.map(async (file) => {
-			const bookName = file.name.slice(0, file.name.length - 4).replace('#', '');
+			const bookName = bookNameFromFileName(file.name);
 			await extractBook({ bookName, file });
 
 			return bookName;
