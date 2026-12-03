@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { deleteAllBooks } from '$lib/filesystem/deleteAllBooks';
-	import { books } from '$lib/stores/books';
-	import { pages } from '$lib/stores/pages';
+	import { resolve } from '$app/paths';
+	import { deleteAllBooks } from '#lib/filesystem/deleteAllBooks.ts';
+	import { books } from '#lib/stores/books.ts';
+	import { pages } from '#lib/stores/pages.ts';
 	import { derived } from 'svelte/store';
 
 	const covers = derived([books, pages], ([$books, _$pages]) =>
@@ -67,7 +68,13 @@
 		<ul>
 			{#each cover as { bookName, coverImg, lastPage } (bookName)}
 				<li>
-					<a href="/book/{bookName}/page/{lastPage}" style="grid-area: main;">
+					<a
+						href={resolve('/book/[bookName]/page/[pageNumber]', {
+							bookName: bookName,
+							pageNumber: String(lastPage)
+						})}
+						style="grid-area: main;"
+					>
 						<img src={coverImg} loading="lazy" alt={bookName} width="200" />
 					</a>
 					<button onclick={() => books.remove(bookName)} style="grid-area: main;">X</button>

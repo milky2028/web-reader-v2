@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import { createPage } from '$lib/createPage';
+import { browser } from '$app/env';
+import { createPage } from '#lib/createPage.ts';
 import { writable, get } from 'svelte/store';
 import type { BookDetails } from './books';
 

@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { isLandscapeMode } from '$lib/isLandscape';
-	import { isTwoPageSpread } from '$lib/isTwoPageSpread';
-	import { books } from '$lib/stores/books';
-	import { pages } from '$lib/stores/pages';
+	import { isLandscapeMode } from '#lib/isLandscape.ts';
+	import { isTwoPageSpread } from '#lib/isTwoPageSpread.ts';
+	import { books } from '#lib/stores/books.ts';
+	import { pages } from '#lib/stores/pages.ts';
 	import { onMount } from 'svelte';
 	import { derived, toStore } from 'svelte/store';
 
@@ -59,7 +60,12 @@
 			$pageNumber - numberOfPagesToGoBack <= 0 ? 0 : $pageNumber - numberOfPagesToGoBack;
 
 		books.updateLastPage($bookName, previousPage);
-		goto(`/book/${$bookName}/page/${previousPage}`);
+		goto(
+			resolve('/book/[bookName]/page/[pageNumber]', {
+				bookName: $bookName,
+				pageNumber: String(previousPage)
+			})
+		);
 	}
 
 	async function goRight() {
@@ -76,7 +82,12 @@
 			]);
 
 			books.updateLastPage($bookName, nextPage);
-			goto(`/book/${$bookName}/page/${nextPage}`);
+			goto(
+				resolve('/book/[bookName]/page/[pageNumber]', {
+					bookName: $bookName,
+					pageNumber: String(nextPage)
+				})
+			);
 		}
 	}
 
@@ -156,7 +167,7 @@
 	<title>{$bookName} - Comic Reader</title>
 </svelte:head>
 
-<a href="/book/{$bookName}">Pages</a>
+<a href={resolve('/book/[bookName]', { bookName: $bookName })}>Pages</a>
 {#if supportsFullscreen}
 	<button onclick={onFullscreen}>Fullscreen</button>
 {/if}

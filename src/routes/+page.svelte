@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { extractBook } from '$lib/extractBook';
+	import { extractBook } from '#lib/extractBook.ts';
 	import { onMount } from 'svelte';
 
 	const acceptedFileTypes = [
@@ -44,9 +45,11 @@
 
 		const [bookName] = await Promise.all(extractions);
 		if (files.length === 1) {
-			goto(`/book/${bookName}/page/0`);
+			goto(
+				resolve('/book/[bookName]/page/[pageNumber]', { bookName: bookName, pageNumber: String(0) })
+			);
 		} else if (files.length > 0) {
-			goto('/books');
+			goto(resolve('/books'));
 		}
 	}
 
