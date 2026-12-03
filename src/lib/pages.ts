@@ -1,10 +1,13 @@
 import { getFile } from '#lib/filesystem/getFile.ts';
+import { writeFile } from '#lib/filesystem/writeFile.ts';
 import { waitForPage } from '#lib/stores/extraction.ts';
 import type { BookDetails } from '#lib/stores/books.ts';
+import { makeThumbnail, thumbnailPath } from '#lib/thumbnail.ts';
 
 /** Full-size page object URLs are cached per book *and* page, and capped to bound memory. */
 const MAX_PAGE_URLS = 16;
 const pageUrls = new Map<string, Promise<string | undefined>>();
+const thumbnailUrls = new Map<string, Promise<string | undefined>>();
 const spreads = new Map<string, boolean>();
 
 const keyOf = (bookName: string, index: number) => `${bookName}\u0000${index}`;
@@ -76,13 +79,66 @@ export async function isSpread(bookName: string, book: BookDetails, index: numbe
 	return spread;
 }
 
+// At most two full-size decodes at a time while building thumbnails.
+let running = 0;
+const queued: (() => void)[] = [];
+async function limited<T>(task: () => Promise<T>) {
+	if (running >= 2) {
+		await new Promise<void>((resolve) => queued.push(resolve));
+	}
+
+	running++;
+	try {
+		return await task();
+	} finally {
+		running--;
+		queued.shift()?.();
+	}
+}
+
+/** Small cached thumbnail for grids. Generated (and saved) on first use, so it is cheap later. */
+export function getThumbnailUrl(bookName: string, book: BookDetails, index: number) {
+	const key = keyOf(bookName, index);
+	const cached = thumbnailUrls.get(key);
+	if (cached) {
+		return cached;
+	}
+
+	const path = thumbnailPath(book.path, index);
+	const url = fileUrl(path).then(
+		(existing) =>
+			existing ??
+			limited(async () => {
+				await waitForPage(bookName, index);
+				const page = await getFile(`${book.path}/${book.pages[index]}`).catch(() => undefined);
+				if (!page) {
+					return undefined;
+				}
+
+				const thumbnail = await makeThumbnail(page).catch(() => undefined);
+				if (!thumbnail) {
+					return URL.createObjectURL(page);
+				}
+
+				await writeFile(path, thumbnail).catch(() => undefined);
+				return (await fileUrl(path)) ?? URL.createObjectURL(thumbnail);
+			})
+	);
+
+	thumbnailUrls.set(key, url);
+	void url.then((resolved) => resolved ?? thumbnailUrls.delete(key));
+	return url;
+}
+
 /** Drops cached URLs for a book (when it is removed or replaced). */
 export function forgetBook(bookName: string) {
 	const prefix = `${bookName}\u0000`;
-	for (const [key, url] of pageUrls) {
-		if (key.startsWith(prefix)) {
-			pageUrls.delete(key);
-			revoke(url);
+	for (const cache of [pageUrls, thumbnailUrls]) {
+		for (const [key, url] of cache) {
+			if (key.startsWith(prefix)) {
+				cache.delete(key);
+				revoke(url);
+			}
 		}
 	}
 
