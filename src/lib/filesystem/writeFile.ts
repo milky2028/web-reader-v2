@@ -1,53 +1,18 @@
-import { getHandle } from './getHandle';
+import { getHandle } from './getHandle.ts';
 
-type WriteResponseEvent = MessageEvent<{ returnVal: 'completed' | 'failed' | string; id: string }>;
-let worker: Worker | undefined;
-
-export async function writeFile(path: string, file: File) {
+/**
+ * Writes a file to OPFS, on the main thread or in a worker, and resolves only once it is on disk:
+ * nothing reaches the file until close() commits it. write() queues the bytes, so don't change
+ * the buffer until this resolves.
+ */
+export async function writeFile(path: string, data: Blob | Uint8Array) {
 	const fileHandle = await getHandle(path, { create: true });
-	if ('createWritable' in fileHandle) {
-		const writer = await fileHandle.createWritable();
-		return file.stream().pipeTo(writer);
-	}
-
-	if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
-		let position = 0;
-		const syncHandle = await (fileHandle as FileSystemFileHandle).createSyncAccessHandle();
-		const syncWriter = new WritableStream<Uint8Array>({
-			write(chunk) {
-				syncHandle.write(chunk, { at: position });
-				position += chunk.byteLength;
-			},
-			async close() {
-				// older browser versions have this API as async
-				await syncHandle.close();
-			}
-		});
-
-		file.stream().pipeTo(syncWriter);
-	} else {
-		const id = crypto.randomUUID();
-		return new Promise<void>((resolve, reject) => {
-			if (!worker) {
-				worker = new Worker(new URL('../workers/fileWriter.ts', import.meta.url), {
-					type: 'module'
-				});
-
-				worker.addEventListener(
-					'message',
-					({ data: { returnVal, id: responseId } }: WriteResponseEvent) => {
-						if (responseId === id) {
-							if (returnVal === 'completed') {
-								resolve();
-							} else {
-								reject(new Error(returnVal));
-							}
-						}
-					}
-				);
-			}
-
-			worker.postMessage({ path, file, id });
-		});
+	const writable = await fileHandle.createWritable();
+	try {
+		await writable.write(data as Blob | Uint8Array<ArrayBuffer>);
+		await writable.close();
+	} catch (error) {
+		await writable.abort().catch(() => undefined);
+		throw error;
 	}
 }
