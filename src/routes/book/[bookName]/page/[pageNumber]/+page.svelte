@@ -37,6 +37,7 @@
 		]);
 
 		const imgIsTwoPageSpread = oneIs || twoIs;
+		// eslint-disable-next-line svelte/infinite-reactive-loop -- this block never reads showingTwoPages
 		showingTwoPages =
 			$isLandscapeMode && $pageNumber !== 0 && $pageNumber !== $lastPage && !imgIsTwoPageSpread;
 	})();

@@ -24,7 +24,6 @@ function createPageStore() {
 				pageName = $books.get(bookName)?.pages[pageName] ?? '';
 			}
 
-			// eslint-disable-next-line no-use-before-define
 			const $pages = get(pages);
 			let url = $pages.get(pageName);
 			if (!url) {
@@ -32,7 +31,7 @@ function createPageStore() {
 					url = await createPage(bookName, pageName);
 					add(pageName, url);
 					return url;
-				} catch (e) {
+				} catch {
 					return '';
 				}
 			}

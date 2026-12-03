@@ -23,7 +23,7 @@
 {#await $renderablePages}
 	<div>Loading...</div>
 {:then bookPages}
-	{#each bookPages as bookPage, i}
+	{#each bookPages as bookPage, i (i)}
 		<a href="/book/{$page.params.bookName}/page/{i}">
 			<img src={bookPage} alt="" loading="lazy" width="200" />
 		</a>
