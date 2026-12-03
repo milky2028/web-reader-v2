@@ -1,3 +1,4 @@
+import { isPagePath } from '#lib/archive-paths.ts';
 import type { allocateFileStreaming } from './allocateFileStreaming';
 
 type ReadArchiveEntriesParams = {
@@ -5,10 +6,6 @@ type ReadArchiveEntriesParams = {
 	extractData?: boolean;
 	wasm: Awaited<typeof import('#lib/wasm.ts').wasm>;
 };
-
-function isImage(path: string) {
-	return path.endsWith('.jpg') || path.endsWith('.png');
-}
 
 export function* readArchiveEntries({ file, wasm, extractData = false }: ReadArchiveEntriesParams) {
 	const {
@@ -34,11 +31,11 @@ export function* readArchiveEntries({ file, wasm, extractData = false }: ReadArc
 			return;
 		}
 
-		const path = get_entry_name(entryPtr).toLowerCase();
+		const path = get_entry_name(entryPtr);
 		const isFile = entry_is_file(entryPtr);
 
-		if (isFile && !path.startsWith('__macosx') && isImage(path)) {
-			const fileName = path.split('/').pop() ?? '';
+		if (isFile && isPagePath(path)) {
+			const fileName = path.split('/').pop()?.toLowerCase() ?? '';
 			if (extractData) {
 				const size = get_entry_size(entryPtr);
 				const entry_data = read_entry_data(archivePtr, entryPtr);
