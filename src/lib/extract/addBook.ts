@@ -1,3 +1,4 @@
+import { countUploadFailure } from '#lib/analytics.ts';
 import { bookNameFromFileName } from '#lib/archive-paths.ts';
 import { removePath } from '#lib/filesystem/removePath.ts';
 import { books } from '#lib/stores/books.ts';
@@ -63,6 +64,7 @@ async function extract(
 		function fail(reason: FailureReason, message: string) {
 			worker.terminate();
 			extraction.finish(bookName);
+			countUploadFailure(file, reason);
 			const error = new ExtractionError(reason, message);
 			onFailure(error);
 			if (!shownFirstPage) {
