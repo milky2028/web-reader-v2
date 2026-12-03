@@ -2,6 +2,7 @@
 
 import { isPagePath, sortPagePaths, storedPageName } from '#lib/archive-paths.ts';
 import { writeFile } from '#lib/filesystem/writeFile.ts';
+import { makeThumbnail, thumbnailPath } from '#lib/thumbnail.ts';
 import init, { type ArchiveSource, type MainModule } from 'extract-zip-rar';
 import wasmUrl from 'extract-zip-rar/wasm?url';
 import type { ExtractMessage, ExtractRequest, FailureReason } from './protocol.ts';
@@ -104,6 +105,16 @@ async function extract(wasm: MainModule, { file, directory }: ExtractRequest) {
 
 		saved.add(index);
 		post({ type: 'page', index });
+
+		if (index === 0) {
+			// The library grid uses this instead of decoding the full-size cover.
+			try {
+				const thumbnail = await makeThumbnail(new Blob([data as Uint8Array<ArrayBuffer>]));
+				if (thumbnail) await writeFile(thumbnailPath(directory, 0), thumbnail);
+			} catch {
+				// A missing thumbnail falls back to the full page.
+			}
+		}
 	}
 
 	async function extractPages(wanted: (index: number) => boolean, stopWhen: () => boolean) {
