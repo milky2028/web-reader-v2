@@ -1,20 +1,21 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { isLandscapeMode } from '$lib/isLandscape';
 	import { isTwoPageSpread } from '$lib/isTwoPageSpread';
 	import { books } from '$lib/stores/books';
 	import { pages } from '$lib/stores/pages';
 	import { onMount } from 'svelte';
-	import { derived } from 'svelte/store';
+	import { derived, toStore } from 'svelte/store';
 
-	let supportsFullscreen = false;
+	let supportsFullscreen = $state(false);
 	onMount(() => {
 		supportsFullscreen = 'requestFullscreen' in document.body;
 	});
 
-	const bookName = derived(page, ($page) => $page.params.bookName);
-	const pageNumber = derived(page, ($page) => +$page.params.pageNumber);
+	const params = toStore(() => page.params);
+	const bookName = derived(params, ($params) => $params.bookName ?? '');
+	const pageNumber = derived(params, ($params) => Number($params.pageNumber));
 
 	const lastPage = derived(
 		[books, bookName],
@@ -29,18 +30,25 @@
 		pages.getPage($books, $bookName, $pageNumber + 1)
 	);
 
-	let showingTwoPages = false;
-	$: (async () => {
-		const [oneIs, twoIs] = await Promise.all([
-			$leftPage.then(isTwoPageSpread),
-			$rightPage.then(isTwoPageSpread)
-		]);
+	let showingTwoPages = $state(false);
+	$effect(() => {
+		// read every dependency synchronously so the effect tracks all of them
+		const left = $leftPage;
+		const right = $rightPage;
+		const landscape = $isLandscapeMode;
+		const current = $pageNumber;
+		const last = $lastPage;
 
-		const imgIsTwoPageSpread = oneIs || twoIs;
-		// eslint-disable-next-line svelte/infinite-reactive-loop -- this block never reads showingTwoPages
-		showingTwoPages =
-			$isLandscapeMode && $pageNumber !== 0 && $pageNumber !== $lastPage && !imgIsTwoPageSpread;
-	})();
+		void (async () => {
+			const [oneIs, twoIs] = await Promise.all([
+				left.then(isTwoPageSpread),
+				right.then(isTwoPageSpread)
+			]);
+
+			const imgIsTwoPageSpread = oneIs || twoIs;
+			showingTwoPages = landscape && current !== 0 && current !== last && !imgIsTwoPageSpread;
+		})();
+	});
 
 	async function goLeft() {
 		const previousPageUrl = await pages.getPage($books, $bookName, $pageNumber - 1);
@@ -82,7 +90,7 @@
 		}
 	}
 
-	let pageContainer: HTMLButtonElement | undefined;
+	let pageContainer: HTMLButtonElement | undefined = $state();
 	function onClick(event: MouseEvent) {
 		if (pageContainer) {
 			const { left, width } = pageContainer.getBoundingClientRect();
@@ -95,7 +103,7 @@
 		}
 	}
 
-	let fullscreenWrapper: HTMLDivElement | undefined;
+	let fullscreenWrapper: HTMLDivElement | undefined = $state();
 	function onFullscreen() {
 		fullscreenWrapper?.requestFullscreen();
 	}
@@ -145,16 +153,16 @@
 </style>
 
 <svelte:head>
-	<title>{$page.params.bookName} - Comic Reader</title>
+	<title>{$bookName} - Comic Reader</title>
 </svelte:head>
 
 <a href="/book/{$bookName}">Pages</a>
 {#if supportsFullscreen}
-	<button on:click={onFullscreen}>Fullscreen</button>
+	<button onclick={onFullscreen}>Fullscreen</button>
 {/if}
-<svelte:window on:keyup={onArrow} />
+<svelte:window onkeyup={onArrow} />
 <div bind:this={fullscreenWrapper} class="fullscreen-wrapper">
-	<button bind:this={pageContainer} class="page-container" class:showingTwoPages on:click={onClick}>
+	<button bind:this={pageContainer} class="page-container" class:showingTwoPages onclick={onClick}>
 		{#await $leftPage}
 			<div class="loader" style="grid-area: page1;">Loading...</div>
 		{:then page}
