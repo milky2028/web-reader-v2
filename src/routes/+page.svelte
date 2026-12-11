@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { countUpload } from '#lib/analytics.ts';
 	import { isArchiveFile } from '#lib/archive-paths.ts';
 	import { addBook } from '#lib/extract/addBook.ts';
 	import { failures } from '#lib/stores/failures.ts';
@@ -34,6 +35,7 @@
 		void navigator.storage?.persist?.();
 
 		const added = archives.map((file) => {
+			countUpload(file);
 			const book = addBook(file);
 			book.firstPage.catch((error: unknown) =>
 				failures.report(file.name, error instanceof Error ? error.message : String(error))

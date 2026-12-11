@@ -1,11 +1,16 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { count } from '#lib/analytics.ts';
 	import { progress as extractionProgress } from '#lib/stores/extraction.ts';
 	import { failures } from '#lib/stores/failures.ts';
 	import '../app.css';
 
 	const { children } = $props();
+
+	// Count route patterns only (never the book name in the URL).
+	afterNavigate(({ to }) => count(to?.route.id ?? 'unknown'));
 
 	const reading = $derived(page.route.id === '/book/[bookName]/page/[pageNumber]');
 
