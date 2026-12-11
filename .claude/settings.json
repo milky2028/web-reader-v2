@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "svelte": { "source": { "source": "github", "repo": "sveltejs/ai-tools" } },
+    "googlechrome": { "source": { "source": "github", "repo": "GoogleChrome/modern-web-guidance" } }
+  },
+  "enabledPlugins": {
+    "svelte@svelte": true,
+    "modern-web-guidance@googlechrome": true
+  }
+}
